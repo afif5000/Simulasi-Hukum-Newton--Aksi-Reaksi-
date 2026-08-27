@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lab Aksi–Reaksi | Simulasi Hukum III Newton</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --ink: #0b1220;
+      --panel: #101a2c;
+      --panel-2: #0d1626;
+      --line: #22314b;
+      --accent-cyan: #5eead4;
+      --accent-amber: #fbbf24;
+      --accent-red: #f87171;
+      --accent-blue: #60a5fa;
+      --text-dim: #8ea0c0;
+    }
+
+    html,
+    body {
+      background: var(--ink);
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      color: #e6edf7;
+    }
+
+    h1,
+    h2,
+    h3,
+    .font-display {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .panel {
+      background: linear-gradient(180deg, var(--panel) 0%, var(--panel-2) 100%);
+      border: 1px solid var(--line);
+    }
+
+    .grid-bg {
+      background-image:
+        linear-gradient(rgba(94, 234, 212, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(94, 234, 212, 0.06) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    .glow-cyan {
+      box-shadow: 0 0 0 1px rgba(94, 234, 212, 0.25), 0 0 24px -8px rgba(94, 234, 212, 0.35);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent-cyan) var(--fill, 50%), #1e293b var(--fill, 50%));
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #fff;
+      border: 3px solid var(--accent-cyan);
+      cursor: pointer;
+      margin-top: -6px;
+      box-shadow: 0 0 0 4px rgba(94, 234, 212, 0.15);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #fff;
+      border: 3px solid var(--accent-cyan);
+      cursor: pointer;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600;
+      border-radius: .6rem;
+      padding: .6rem 1rem;
+      transition: transform .12s ease, filter .12s ease;
+      border: 1px solid var(--line);
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn:hover {
+      filter: brightness(1.12);
+    }
+
+    .badge-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    .readout {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tick {
+      color: var(--text-dim);
+    }
+
+    ::selection {
+      background: rgba(94, 234, 212, .35);
+    }
+
+    #simCanvas {
+      touch-action: none;
+    }
+
+    .scale-signature {
+      background: repeating-linear-gradient(90deg,
+          var(--line) 0px, var(--line) 1px,
+          transparent 1px, transparent 24px);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation-duration: 0.001ms !important;
+        transition-duration: 0.001ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body class="min-h-screen">
+
+  <!-- ============ HEADER ============ -->
+  <header class="border-b border-[var(--line)] bg-[var(--panel-2)]/80 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4 flex-wrap">
+      <div class="flex items-center gap-3">
+        <div
+          class="w-10 h-10 rounded-lg bg-[var(--ink)] border border-[var(--line)] flex items-center justify-center glow-cyan">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M3 12h6l2-7 4 14 2-7h4" stroke="#5eead4" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-display text-lg sm:text-xl font-bold tracking-tight">Lab Aksi&ndash;Reaksi</h1>
+          <p class="text-xs text-[var(--text-dim)] font-mono">Simulasi Hukum III Newton &middot; F<sub>aksi</sub> =
+            &minus;F<sub>reaksi</sub></p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 text-xs font-mono text-[var(--text-dim)]">
+        <span class="badge-dot bg-[var(--accent-cyan)]"></span> Permukaan tanpa gesekan
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ INSTRUKSI SINGKAT ============ -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-5">
+    <div class="panel rounded-xl p-4 flex gap-3 items-start">
+      <div
+        class="shrink-0 mt-0.5 w-7 h-7 rounded-full bg-[var(--accent-amber)]/15 border border-[var(--accent-amber)]/40 flex items-center justify-center text-[var(--accent-amber)] font-mono text-sm font-bold">
+        i</div>
+      <p class="text-sm text-[var(--text-dim)] leading-relaxed">
+        <span class="text-[#e6edf7] font-medium">Cara pakai:</span>
+        Geser <span class="text-[var(--accent-amber)] font-mono">slider Gaya Dorong</span> untuk memberi gaya pada
+        <span class="text-[var(--accent-cyan)]">Balok A</span> (menekan) <span class="text-orange-300">Balok B</span>
+        yang bersentuhan dengannya di atas lantai licin.
+        Tekan <b>Mulai</b> untuk melihat kedua balok bergerak bersama, perhatikan panah gaya
+        <span class="text-red-400 font-medium">merah (aksi, A&rarr;B)</span> dan
+        <span class="text-blue-400 font-medium">biru (reaksi, B&rarr;A)</span> yang selalu sama besar tapi berlawanan
+        arah.
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ MAIN LAYOUT ============ -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 xl:grid-cols-[300px_1fr_300px] gap-5">
+
+    <!-- ===== LEFT: CONTROLS ===== -->
+    <aside class="panel rounded-xl p-5 space-y-6 h-fit order-2 xl:order-1">
+      <div>
+        <h2 class="font-display text-sm uppercase tracking-wider text-[var(--text-dim)] mb-3">Kontrol Simulasi</h2>
+        <div class="grid grid-cols-4 gap-2">
+          <button id="btnPlay"
+            class="btn col-span-2 justify-center bg-[var(--accent-cyan)] text-[var(--ink)] border-transparent">
+            <svg id="iconPlay" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M8 5v14l11-7z" />
+            </svg>
+            <svg id="iconPause" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M6 5h4v14H6zM14 5h4v14h-4z" />
+            </svg>
+            <span id="playLabel">Mulai</span>
+          </button>
+          <button id="btnReset" class="btn col-span-1 justify-center bg-[var(--ink)] text-[#e6edf7]">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 12a9 9 0 1 0 3-6.7" />
+              <path d="M3 4v5h5" />
+            </svg>
+          </button>
+          <button id="btnSlow" class="btn col-span-1 justify-center bg-[var(--ink)] text-[#e6edf7]"
+            title="Gerak lambat">
+            <span class="font-mono text-xs">0.3x</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="h-px bg-[var(--line)]"></div>
+
+      <div>
+        <div class="flex items-center justify-between mb-1.5">
+          <label for="forceSlider" class="text-sm font-medium">Gaya Dorong pada A</label>
+          <span class="font-mono text-sm text-[var(--accent-amber)]" id="forceValue">120 N</span>
+        </div>
+        <input id="forceSlider" type="range" min="0" max="400" step="5" value="120" class="w-full">
+        <div class="flex justify-between text-[10px] tick font-mono mt-1"><span>0 N</span><span>400 N</span></div>
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between mb-1.5">
+          <label for="massASlider" class="text-sm font-medium">Massa Balok A</label>
+          <span class="font-mono text-sm text-[var(--accent-cyan)]" id="massAValue">4 kg</span>
+        </div>
+        <input id="massASlider" type="range" min="1" max="15" step="0.5" value="4" class="w-full">
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between mb-1.5">
+          <label for="massBSlider" class="text-sm font-medium">Massa Balok B</label>
+          <span class="font-mono text-sm text-orange-300" id="massBValue">8 kg</span>
+        </div>
+        <input id="massBSlider" type="range" min="1" max="15" step="0.5" value="8" class="w-full">
+      </div>
+
+      <div class="h-px bg-[var(--line)]"></div>
+
+      <div class="space-y-2 text-xs font-mono text-[var(--text-dim)]">
+        <div class="flex items-center gap-2"><span class="w-4 h-0.5 bg-red-400 inline-block"></span> F&#8321;&#8322;
+          (aksi, A&rarr;B)</div>
+        <div class="flex items-center gap-2"><span class="w-4 h-0.5 bg-blue-400 inline-block"></span> F&#8322;&#8321;
+          (reaksi, B&rarr;A)</div>
+        <div class="flex items-center gap-2"><span class="w-4 h-0.5 bg-[var(--accent-amber)] inline-block"
+            style="border-top:2px dashed #fbbf24;"></span> Gaya dorong luar (tangan)</div>
+      </div>
+    </aside>
+
+    <!-- ===== CENTER: CANVAS ===== -->
+    <section class="order-1 xl:order-2 space-y-4">
+      <div class="panel rounded-xl p-3 sm:p-4">
+        <canvas id="simCanvas" class="w-full rounded-lg grid-bg" height="330"></canvas>
+      </div>
+
+      <!-- Persamaan & status bar -->
+      <div class="panel rounded-xl px-4 py-3 flex items-center justify-between flex-wrap gap-3">
+        <div class="font-mono text-sm">
+          <span class="text-red-400">F<sub>12</sub></span> =
+          <span id="eqAction" class="text-[#e6edf7]">120.0 N</span>
+          <span class="text-[var(--text-dim)] mx-2">=</span>
+          <span class="text-[var(--text-dim)]">&minus;</span>
+          <span class="text-blue-400">F<sub>21</sub></span> =
+          <span class="text-[var(--text-dim)]">&minus;(</span><span id="eqReaction" class="text-[#e6edf7]">120.0
+            N</span><span class="text-[var(--text-dim)]">)</span>
+        </div>
+        <div class="flex items-center gap-2 text-xs font-mono">
+          <span class="badge-dot" id="statusDot"></span>
+          <span id="statusText" class="text-[var(--text-dim)]">Siap &middot; tekan Mulai</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== RIGHT: DATA PANEL ===== -->
+    <aside class="panel rounded-xl p-5 space-y-5 h-fit order-3">
+      <h2 class="font-display text-sm uppercase tracking-wider text-[var(--text-dim)]">Data Real-Time</h2>
+
+      <div class="space-y-3">
+        <div class="rounded-lg border border-[var(--line)] bg-[var(--ink)]/60 p-3">
+          <p class="text-[11px] uppercase tracking-wide text-red-400 font-mono mb-1">Gaya Aksi (A&rarr;B)</p>
+          <p class="readout text-2xl font-bold" id="dataFaction">120.0 <span
+              class="text-sm text-[var(--text-dim)]">N</span></p>
+        </div>
+        <div class="rounded-lg border border-[var(--line)] bg-[var(--ink)]/60 p-3">
+          <p class="text-[11px] uppercase tracking-wide text-blue-400 font-mono mb-1">Gaya Reaksi (B&rarr;A)</p>
+          <p class="readout text-2xl font-bold" id="dataFreaction">-120.0 <span
+              class="text-sm text-[var(--text-dim)]">N</span></p>
+        </div>
+      </div>
+
+      <div class="h-px bg-[var(--line)]"></div>
+
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-[11px] uppercase tracking-wide text-[var(--text-dim)] font-mono">
+            <th class="text-left font-normal pb-2">Besaran</th>
+            <th class="text-right font-normal pb-2 text-[var(--accent-cyan)]">Balok A</th>
+            <th class="text-right font-normal pb-2 text-orange-300">Balok B</th>
+          </tr>
+        </thead>
+        <tbody class="readout">
+          <tr class="border-t border-[var(--line)]">
+            <td class="py-2 text-[var(--text-dim)]">Massa</td>
+            <td class="py-2 text-right" id="dataMassA">4.0 kg</td>
+            <td class="py-2 text-right" id="dataMassB">8.0 kg</td>
+          </tr>
+          <tr class="border-t border-[var(--line)]">
+            <td class="py-2 text-[var(--text-dim)]">Percepatan (a)</td>
+            <td class="py-2 text-right" id="dataAccA">0.00 m/s&sup2;</td>
+            <td class="py-2 text-right" id="dataAccB">0.00 m/s&sup2;</td>
+          </tr>
+          <tr class="border-t border-[var(--line)]">
+            <td class="py-2 text-[var(--text-dim)]">Kecepatan (v)</td>
+            <td class="py-2 text-right" id="dataVelA">0.00 m/s</td>
+            <td class="py-2 text-right" id="dataVelB">0.00 m/s</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="h-px bg-[var(--line)]"></div>
+
+      <div>
+        <p class="text-[11px] uppercase tracking-wide text-[var(--text-dim)] font-mono mb-1">Waktu simulasi</p>
+        <p class="readout text-lg font-semibold" id="dataTime">0.00 s</p>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ============ KOTAK EDUKASI ============ -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 pb-10">
+    <div class="panel rounded-xl p-5 flex gap-4 items-start">
+      <div
+        class="shrink-0 w-9 h-9 rounded-lg bg-[var(--accent-cyan)]/10 border border-[var(--accent-cyan)]/30 flex items-center justify-center">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5eead4" stroke-width="2">
+          <path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z" />
+          <path d="M9 21h6" />
+        </svg>
+      </div>
+      <div>
+        <h3 class="font-display font-semibold mb-1">Apa yang sedang terjadi?</h3>
+        <p class="text-sm text-[var(--text-dim)] leading-relaxed" id="eduText">
+          Geser slider gaya untuk mulai mengamati interaksi antara Balok A dan Balok B.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="border-t border-[var(--line)] py-5">
+    <p class="text-center text-xs font-mono text-[var(--text-dim)]">Dibuat untuk pembelajaran Fisika &middot; Hukum III
+      Newton (Hukum Aksi&ndash;Reaksi)</p>
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // ---------- DOM refs ----------
+      const canvas = document.getElementById('simCanvas');
+      const ctx = canvas.getContext('2d');
+
+      const forceSlider = document.getElementById('forceSlider');
+      const massASlider = document.getElementById('massASlider');
+      const massBSlider = document.getElementById('massBSlider');
+      const forceValueEl = document.getElementById('forceValue');
+      const massAValueEl = document.getElementById('massAValue');
+      const massBValueEl = document.getElementById('massBValue');
+
+      const btnPlay = document.getElementById('btnPlay');
+      const iconPlay = document.getElementById('iconPlay');
+      const iconPause = document.getElementById('iconPause');
+      const playLabel = document.getElementById('playLabel');
+      const btnReset = document.getElementById('btnReset');
+      const btnSlow = document.getElementById('btnSlow');
+
+      const eqAction = document.getElementById('eqAction');
+      const eqReaction = document.getElementById('eqReaction');
+      const statusDot = document.getElementById('statusDot');
+      const statusText = document.getElementById('statusText');
+
+      const dataFaction = document.getElementById('dataFaction');
+      const dataFreaction = document.getElementById('dataFreaction');
+      const dataMassA = document.getElementById('dataMassA');
+      const dataMassB = document.getElementById('dataMassB');
+      const dataAccA = document.getElementById('dataAccA');
+      const dataAccB = document.getElementById('dataAccB');
+      const dataVelA = document.getElementById('dataVelA');
+      const dataVelB = document.getElementById('dataVelB');
+      const dataTime = document.getElementById('dataTime');
+      const eduText = document.getElementById('eduText');
+
+      // ---------- Simulation state ----------
+      const state = {
+        force: parseFloat(forceSlider.value),   // N, applied to A
+        massA: parseFloat(massASlider.value),   // kg
+        massB: parseFloat(massBSlider.value),   // kg
+        isPlaying: false,
+        slowMotion: false,
+        time: 0,
+        posX: 0,        // meters, position of the A-B pair's left edge along the track
+        velocity: 0,     // m/s, common velocity (rigid contact)
+        pxPerMeter: 40,
+        trackLengthM: 12
+      };
+
+      function updateSliderFill(el) {
+        const min = parseFloat(el.min), max = parseFloat(el.max), val = parseFloat(el.value);
+        const pct = ((val - min) / (max - min)) * 100;
+        el.style.setProperty('--fill', pct + '%');
+      }
+      [forceSlider, massASlider, massBSlider].forEach(updateSliderFill);
+
+      // ---------- Derived physics ----------
+      function computePhysics() {
+        const totalMass = state.massA + state.massB;
+        const a = totalMass > 0 ? state.force / totalMass : 0; // common acceleration
+        // Contact force between blocks (Newton's 3rd law pair):
+        // Force needed to accelerate B alone = massB * a  (this equals F_A-on-B, the action)
+        const contactForce = state.massB * a;
+        return {
+          a_common: a,
+          accA: a,
+          accB: a,
+          F_action: contactForce,     // A pushes B (red)
+          F_reaction: -contactForce   // B pushes A (blue)
+        };
+      }
+
+      // ---------- Canvas sizing ----------
+      function resizeCanvas() {
+        const rect = canvas.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = rect.width * dpr;
+        canvas.height = 330 * dpr;
+        canvas.style.height = '330px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        state.pxPerMeter = Math.max(28, (rect.width - 80) / state.trackLengthM);
+        draw();
+      }
+      window.addEventListener('resize', resizeCanvas);
+
+      // ---------- Drawing helpers ----------
+      function drawArrow(x1, y1, x2, y2, color, lineWidth) {
+        const headLen = 10 + lineWidth;
+        const angle = Math.atan2(y2 - y1, x2 - x1);
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = lineWidth;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 7), y2 - headLen * Math.sin(angle - Math.PI / 7));
+        ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 7), y2 - headLen * Math.sin(angle + Math.PI / 7));
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      function roundRect(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      function draw() {
+        const rect = canvas.getBoundingClientRect();
+        const W = rect.width, H = 330;
+        ctx.clearRect(0, 0, W, H);
+
+        const groundY = H - 62;
+        const margin = 40;
+
+        // ground line
+        ctx.strokeStyle = '#22314b';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(margin - 10, groundY);
+        ctx.lineTo(W - margin + 10, groundY);
+        ctx.stroke();
+        // hatching under ground (frictionless surface marker)
+        ctx.strokeStyle = 'rgba(94,234,212,0.25)';
+        ctx.lineWidth = 1;
+        for (let x = margin - 10; x < W - margin + 10; x += 14) {
+          ctx.beginPath();
+          ctx.moveTo(x, groundY + 2);
+          ctx.lineTo(x - 8, groundY + 12);
+          ctx.stroke();
+        }
+
+        // block sizes proportional to mass
+        const blockAW = 46 + state.massA * 4.2;
+        const blockAH = 40 + state.massA * 3.2;
+        const blockBW = 46 + state.massB * 4.2;
+        const blockBH = 40 + state.massB * 3.2;
+
+        const trackPxLen = W - margin * 2;
+        const posPx = Math.min(state.posX * state.pxPerMeter, trackPxLen - (blockAW + blockBW) - 4);
+
+        const aX = margin + posPx;
+        const aY = groundY - blockAH;
+        const bX = aX + blockAW;
+        const bY = groundY - blockBH;
+
+        // Block A
+        const gradA = ctx.createLinearGradient(aX, aY, aX, aY + blockAH);
+        gradA.addColorStop(0, '#7dd3fc');
+        gradA.addColorStop(1, '#0ea5b7');
+        ctx.fillStyle = gradA;
+        roundRect(aX, aY, blockAW, blockAH, 8);
+        ctx.fill();
+        ctx.strokeStyle = '#5eead4';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = '#062026';
+        ctx.font = '700 14px Space Grotesk, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('A', aX + blockAW / 2, aY + blockAH / 2 + 5);
+
+        // Block B
+        const gradB = ctx.createLinearGradient(bX, bY, bX, bY + blockBH);
+        gradB.addColorStop(0, '#fdba74');
+        gradB.addColorStop(1, '#c2410c');
+        ctx.fillStyle = gradB;
+        roundRect(bX, bY, blockBW, blockBH, 8);
+        ctx.fill();
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = '#2a1200';
+        ctx.fillText('B', bX + blockBW / 2, bY + blockBH / 2 + 5);
+
+        // ---- Force vectors ----
+        const phys = computePhysics();
+        const maxForceForScale = 400;
+        const maxArrowPx = 130;
+        const scale = (val) => Math.min(Math.abs(val) / maxForceForScale, 1) * maxArrowPx;
+
+        const midYa = aY + blockAH / 2;
+        const midYb = bY + blockBH / 2;
+
+        // Applied external force (amber, dashed) pushing A from the left
+        const appliedLen = scale(state.force);
+        if (appliedLen > 2) {
+          ctx.save();
+          ctx.setLineDash([6, 5]);
+          drawArrow(aX - appliedLen - 14, midYa, aX - 14, midYa, '#fbbf24', 4);
+          ctx.restore();
+          ctx.fillStyle = '#fbbf24';
+          ctx.font = '600 12px JetBrains Mono, monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('F = ' + state.force.toFixed(0) + ' N', aX - appliedLen / 2 - 14, midYa - 14);
+        }
+
+        // Action force: A pushes B (red), drawn at contact point going right
+        const actionLen = scale(phys.F_action);
+        if (actionLen > 2) {
+          drawArrow(bX + 2, midYb - 26, bX + 2 + actionLen, midYb - 26, '#f87171', 4);
+          ctx.fillStyle = '#f87171';
+          ctx.font = '600 12px JetBrains Mono, monospace';
+          ctx.textAlign = 'left';
+          ctx.fillText('F\u2081\u2082 = ' + phys.F_action.toFixed(1) + ' N', bX + 6, midYb - 34);
+        }
+
+        // Reaction force: B pushes A (blue), drawn at contact point going left
+        const reactionLen = scale(phys.F_reaction);
+        if (reactionLen > 2) {
+          drawArrow(aX + blockAW - 2, midYa + 26, aX + blockAW - 2 - reactionLen, midYa + 26, '#60a5fa', 4);
+          ctx.fillStyle = '#60a5fa';
+          ctx.font = '600 12px JetBrains Mono, monospace';
+          ctx.textAlign = 'right';
+          ctx.fillText('F\u2082\u2081 = -' + phys.F_action.toFixed(1) + ' N', aX + blockAW - 6, midYa + 42);
+        }
+
+        // contact point marker
+        ctx.fillStyle = '#e6edf7';
+        ctx.beginPath();
+        ctx.arc(bX, (midYa + midYb) / 2, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // ---------- UI updates ----------
+      function refreshDataPanel() {
+        const phys = computePhysics();
+
+        forceValueEl.textContent = state.force.toFixed(0) + ' N';
+        massAValueEl.textContent = state.massA.toFixed(1) + ' kg';
+        massBValueEl.textContent = state.massB.toFixed(1) + ' kg';
+
+        eqAction.textContent = phys.F_action.toFixed(1) + ' N';
+        eqReaction.textContent = phys.F_action.toFixed(1) + ' N';
+
+        dataFaction.innerHTML = phys.F_action.toFixed(1) + ' <span class="text-sm text-[var(--text-dim)]">N</span>';
+        dataFreaction.innerHTML = phys.F_reaction.toFixed(1) + ' <span class="text-sm text-[var(--text-dim)]">N</span>';
+
+        dataMassA.textContent = state.massA.toFixed(1) + ' kg';
+        dataMassB.textContent = state.massB.toFixed(1) + ' kg';
+        dataAccA.textContent = phys.accA.toFixed(2) + ' m/s\u00B2';
+        dataAccB.textContent = phys.accB.toFixed(2) + ' m/s\u00B2';
+        dataVelA.textContent = state.velocity.toFixed(2) + ' m/s';
+        dataVelB.textContent = state.velocity.toFixed(2) + ' m/s';
+        dataTime.textContent = state.time.toFixed(2) + ' s';
+
+        updateEducationBox(phys);
+      }
+
+      function updateEducationBox(phys) {
+        if (state.force === 0) {
+          eduText.textContent = 'Belum ada gaya yang diberikan pada Balok A, sehingga tidak ada gaya kontak antara A dan B. Geser slider gaya dorong untuk mulai.';
+          return;
+        }
+        const fA = phys.F_action.toFixed(1);
+        const massTxt = state.massA.toFixed(1) + ' kg dan ' + state.massB.toFixed(1) + ' kg';
+        eduText.innerHTML =
+          'Saat Balok A (massa ' + state.massA.toFixed(1) + ' kg) didorong dengan gaya luar sebesar <b class="text-[var(--accent-amber)]">' + state.force.toFixed(0) + ' N</b>, ' +
+          'balok A menekan Balok B dengan gaya aksi <b class="text-red-400">F\u2081\u2082 = ' + fA + ' N</b> ke kanan. ' +
+          'Sesuai Hukum III Newton, Balok B secara bersamaan menekan balik Balok A dengan gaya reaksi <b class="text-blue-400">F\u2082\u2081 = -' + fA + ' N</b> yang besarnya sama namun arahnya berlawanan. ' +
+          'Karena massa total sistem (' + massTxt + ') tetap, kedua balok bergerak bersama dengan percepatan yang sama, yaitu <b>a = ' + phys.a_common.toFixed(2) + ' m/s\u00B2</b>.';
+      }
+
+      // ---------- Animation loop ----------
+      let lastTs = null;
+      function loop(ts) {
+        if (!state.isPlaying) { lastTs = null; return; }
+        if (lastTs === null) lastTs = ts;
+        let dt = (ts - lastTs) / 1000;
+        dt = Math.min(dt, 0.05);
+        lastTs = ts;
+
+        const speedMult = state.slowMotion ? 0.3 : 1;
+        const dtSim = dt * speedMult;
+
+        const phys = computePhysics();
+        state.velocity += phys.a_common * dtSim;
+        state.posX += state.velocity * dtSim;
+        state.time += dtSim;
+
+        // wrap around when reaching end of track
+        const maxPos = state.trackLengthM - 4;
+        if (state.posX > maxPos) {
+          state.posX = 0;
+          state.velocity = 0;
+        }
+
+        draw();
+        refreshDataPanel();
+        requestAnimationFrame(loop);
+      }
+
+      // ---------- Controls wiring ----------
+      forceSlider.addEventListener('input', () => {
+        state.force = parseFloat(forceSlider.value);
+        updateSliderFill(forceSlider);
+        draw();
+        refreshDataPanel();
+      });
+      massASlider.addEventListener('input', () => {
+        state.massA = parseFloat(massASlider.value);
+        updateSliderFill(massASlider);
+        draw();
+        refreshDataPanel();
+      });
+      massBSlider.addEventListener('input', () => {
+        state.massB = parseFloat(massBSlider.value);
+        updateSliderFill(massBSlider);
+        draw();
+        refreshDataPanel();
+      });
+
+      function setPlaying(playing) {
+        state.isPlaying = playing;
+        iconPlay.classList.toggle('hidden', playing);
+        iconPause.classList.toggle('hidden', !playing);
+        playLabel.textContent = playing ? 'Jeda' : 'Mulai';
+        statusDot.className = 'badge-dot ' + (playing ? 'bg-[var(--accent-cyan)]' : 'bg-[var(--text-dim)]');
+        statusText.textContent = playing ? 'Simulasi berjalan...' : 'Dijeda';
+        if (playing) {
+          lastTs = null;
+          requestAnimationFrame(loop);
+        }
+      }
+
+      btnPlay.addEventListener('click', () => setPlaying(!state.isPlaying));
+
+      btnReset.addEventListener('click', () => {
+        setPlaying(false);
+        state.time = 0;
+        state.posX = 0;
+        state.velocity = 0;
+        statusText.textContent = 'Siap \u00B7 tekan Mulai';
+        draw();
+        refreshDataPanel();
+      });
+
+      btnSlow.addEventListener('click', () => {
+        state.slowMotion = !state.slowMotion;
+        btnSlow.classList.toggle('bg-[var(--accent-amber)]', state.slowMotion);
+        btnSlow.classList.toggle('text-[var(--ink)]', state.slowMotion);
+        btnSlow.classList.toggle('bg-[var(--ink)]', !state.slowMotion);
+      });
+
+      // ---------- Init ----------
+      window.addEventListener('load', () => {
+        resizeCanvas();
+        refreshDataPanel();
+      });
+      // Fallback in case 'load' already fired
+      resizeCanvas();
+      refreshDataPanel();
+    })();
+  </script>
+</body>
+
+</html>
